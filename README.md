@@ -1,24 +1,28 @@
 # Neuroscience imaging analysis
 
-**How much can a threshold change an apparent morphology result?**
+**How much does the cutoff change visible TH staining?**
 
-At a cutoff of **0.14**, the segmentation reached a Dice overlap of **0.897**. Raising the cutoff to 0.20 reduced the skeleton from 921 to 555 pixels on exactly the same image. A change in measured morphology can arise entirely from analysis settings.
+In the displayed control field, **63.4%** of pixels met a green-channel cutoff of 32. At 128, that fraction fell to **4.9%**. A single cutoff can obscure how strongly the display affects the measurement.
 
-![How much can a threshold change an apparent morphology result? Synthetic demonstration.](figure.png)
+![How much does the cutoff change visible TH staining?](figure.png)
 
-## Approach
+[Notebook](walkthrough.ipynb) · [Analysis](analysis.py) · [Tests](test_analysis.py) · [Input](data.csv) · [Results](results.csv)
 
-Draw synthetic cell bodies and branching processes. Blur the field and add noise and uneven illumination. Subtract a broad Gaussian background, filter small components and measure overlap with the known mask across ten cutoffs.
+## Study Data
 
-[Executed notebook](walkthrough.ipynb) · [Analysis code](analysis.py) · [Tests](test_analysis.py) · [Input](data.csv) · [Output](results.csv)
+Singh, Tiwari, Sharma & Shukla (2026), [Astrocytic mitochondria restore neuronal bioenergetics and function in Parkinson disease models](https://doi.org/10.1016/j.isci.2026.118138), *iScience* 29, 118138. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Derived from the five TH panels in Figure 7A. Each column records a histogram of 90,400 display pixels. In publication order the fields show control, lesion alone, lesion plus mitochondria, lesion plus the mdivi-1 condition and the combination.
 
-## Data and assumptions
+## Method
 
-Seed 88. data.csv is a 256 × 320 matrix of simulated floating-point intensities. The known binary mask is returned by simulate(). Results contain the threshold, Dice overlap, foreground area, skeleton pixel count and number of connected components.
+Render PDF page 13 including the cover at 3,440 pixels high. Use the [extraction script](extract.py) to count green values inside a fixed 452 × 200 rectangle per panel excluding labels and scale bars. Sum the histogram from each threshold to 255 and divide by the pixel count. To regenerate the input with Poppler installed, run `python extract.py article.pdf` on the cover-inclusive publisher PDF.
 
-## Reproduce the example
+## Interpretation
 
-Use Python 3.12 in a virtual environment. Run these commands from the repository root. The script regenerates the example from its source and overwrites the two CSV files and chart.
+These are selected, rendered fields. Compression, display settings and crop choice affect the results. This analysis cannot reproduce Figure 7B, estimate brain-level variation or test treatment efficacy.
+
+## Reproduce the analysis
+
+Use Python 3.12 in a virtual environment from the repository root. The included data are sufficient to regenerate results.csv and figure.png.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -26,12 +30,8 @@ python analysis.py
 python -m pytest -q test_analysis.py
 ```
 
-The notebook uses the same functions. Open it with a Jupyter client using that environment. Small numerical differences can occur across platforms.
-
-## Interpretation limits
-
-The cutoff sweep uses one synthetic field. Skeleton pixels are a proxy affected by orientation, segmentation and cell bodies. Validate against independently annotated images before interpreting morphology.
+The executed notebook uses the same analysis. Small numerical differences can occur across platforms.
 
 ---
 
-[Jitendra Singh, PhD, MBA](https://github.com/jitendrasinghphd) · AI-assisted portfolio example using synthetic data. No employer, patient or proprietary records.
+[Jitendra Singh, PhD, MBA](https://github.com/jitendrasinghphd) · AI-assisted portfolio analysis of published material.
